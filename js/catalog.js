@@ -17,10 +17,7 @@
   }
   function priceLabel(p) {
     var base = money(p.price);
-    return p.availability === "pronta_entrega" ? base : "a partir de " + base;
-  }
-  function availabilityLabel(p) {
-    return p.availability === "pronta_entrega" ? "Pronta entrega" : "Sob encomenda";
+    return base;
   }
   function whatsappUrl(text) {
     return "https://wa.me/" + CFG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
@@ -88,16 +85,13 @@
 
   function orderLines() {
     return state.cart.map(function (i) {
-      var prefix = i.availability === "pronta_entrega" ? "" : "a partir de ";
-      return "• " + i.qty + "x " + i.name + " — " + prefix + money(i.price * i.qty);
+      return "• " + i.qty + "x " + i.name + " — " + money(i.price * i.qty);
     });
   }
   function checkout() {
     if (!state.cart.length) { toast("Seu pedido está vazio"); return; }
-    var hasCustom = state.cart.some(function (i) { return i.availability !== "pronta_entrega"; });
     var lines = ["Olá! Quero fazer um pedido na i3d.sc:", ""].concat(orderLines());
-    lines.push("", "Total: " + (hasCustom ? "a partir de " : "") + money(cartTotal()));
-    if (hasCustom) lines.push("(peças sob encomenda: valor final conforme tamanho e cores)");
+    lines.push("", "Total: " + money(cartTotal()));
     window.open(whatsappUrl(lines.join("\n")), "_blank", "noopener");
   }
   function buyNow(p) {
@@ -162,8 +156,6 @@
       media.appendChild(el("span", "card-placeholder", "🧩"));
     }
     if (p.demo) media.appendChild(el("span", "badge badge-demo", "Exemplo"));
-    media.appendChild(el("span", "badge " + (p.availability === "pronta_entrega" ? "badge-ready" : "badge-order"),
-      availabilityLabel(p)));
     media.onclick = function () { openDetail(p); };
     card.appendChild(media);
 
@@ -375,7 +367,7 @@
     if (p.category) wrap.appendChild(el("div", "card-category", p.category));
     wrap.appendChild(el("h2", "detail-title", p.name + (p.demo ? " (exemplo)" : "")));
     wrap.appendChild(el("div", "detail-meta",
-      availabilityLabel(p) + (p.size_text ? " · 📐 " + p.size_text : "")));
+      p.size_text ? "📐 " + p.size_text : ""));
     if (p.description) wrap.appendChild(el("p", "detail-desc", p.description));
     wrap.appendChild(el("div", "card-price detail-price", priceLabel(p)));
     var actions = el("div", "card-actions");
@@ -422,7 +414,7 @@
       var info = el("div", "cart-info");
       info.appendChild(el("strong", null, item.name));
       info.appendChild(el("div", "muted",
-        (item.availability === "pronta_entrega" ? "" : "a partir de ") + money(item.price) + " cada"));
+        money(item.price) + " cada"));
       row.appendChild(info);
 
       var qtyBox = el("div", "qty-box");
@@ -444,13 +436,8 @@
       wrap.appendChild(row);
     });
 
-    var hasCustom = state.cart.some(function (i) { return i.availability !== "pronta_entrega"; });
     footer.appendChild(el("div", "cart-total",
-      "Total: " + (hasCustom ? "a partir de " : "") + money(cartTotal())));
-    if (hasCustom) {
-      footer.appendChild(el("p", "muted",
-        "Peças sob encomenda: valor final conforme tamanho e cores, confirmado no WhatsApp."));
-    }
+      "Total: " + money(cartTotal())));
     var send = el("button", "btn btn-whats btn-block", "Enviar pedido no WhatsApp");
     send.type = "button";
     send.onclick = checkout;
@@ -507,7 +494,7 @@
       state.products = Array.isArray(rows) ? rows : [];
       renderCategories();
       if (!state.products.length) {
-        setState("Catálogo em montagem — as primeiras peças chegam já já. Chama no WhatsApp para encomendar.", "");
+        setState("Catálogo em montagem — as primeiras peças chegam já já. Chama no WhatsApp pra conversar.", "");
       }
       renderGrid();
       openFromUrl();
@@ -515,7 +502,7 @@
       // View ainda não criada (SQL não aplicado) ou rede fora: estado elegante, sem quebrar.
       state.products = [];
       renderCategories();
-      setState("Catálogo em montagem — as primeiras peças chegam já já. Chama no WhatsApp para encomendar. (Para ver o visual: ?demo=1)", "");
+      setState("Catálogo em montagem — as primeiras peças chegam já já. Chama no WhatsApp pra conversar. (Para ver o visual: ?demo=1)", "");
       renderGrid();
     });
   }
