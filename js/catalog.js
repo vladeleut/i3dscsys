@@ -207,6 +207,8 @@
     var box = el("div", "carousel");
     var img = el("img", "detail-img carousel-img");
     img.alt = name;
+    img.title = "Toque para maximizar";
+    img.onclick = function () { openLightbox(urls, idx, name); };
     box.appendChild(img);
     var idx = 0;
     var dots = null;
@@ -253,6 +255,62 @@
     }
     show(0);
     return box;
+  }
+
+// Foto maximizada: tela cheia, sem corte, com setas/swipe/Esc.
+  function openLightbox(urls, startIdx, name) {
+    var old = document.getElementById("photo-lightbox");
+    if (old) old.remove();
+    var overlay = el("div", "lightbox");
+    overlay.id = "photo-lightbox";
+    var img = el("img", "lightbox-img");
+    var counter = el("div", "carousel-counter lightbox-counter");
+    var close = el("button", "lightbox-close", "✕");
+    close.type = "button"; close.setAttribute("aria-label", "Fechar foto");
+    var idx = startIdx || 0;
+    function show(i) {
+      idx = (i + urls.length) % urls.length;
+      img.src = urls[idx];
+      img.alt = name + " — foto " + (idx + 1) + " de " + urls.length;
+      counter.textContent = (idx + 1) + " / " + urls.length;
+    }
+    function dismiss() {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+    }
+    function onKey(e) {
+      if (e.key === "Escape") dismiss();
+      else if (e.key === "ArrowRight") show(idx + 1);
+      else if (e.key === "ArrowLeft") show(idx - 1);
+    }
+    close.onclick = dismiss;
+    overlay.onclick = function (e) { if (e.target === overlay) dismiss(); };
+    img.onclick = dismiss;
+    overlay.appendChild(img);
+    overlay.appendChild(close);
+    if (urls.length > 1) {
+      var prev = el("button", "carousel-btn carousel-prev", "‹");
+      prev.type = "button"; prev.setAttribute("aria-label", "Foto anterior");
+      prev.onclick = function () { show(idx - 1); };
+      var next = el("button", "carousel-btn carousel-next", "›");
+      next.type = "button"; next.setAttribute("aria-label", "Próxima foto");
+      next.onclick = function () { show(idx + 1); };
+      overlay.appendChild(prev); overlay.appendChild(next);
+      overlay.appendChild(counter);
+      var touchX = null;
+      overlay.addEventListener("touchstart", function (e) {
+        touchX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      overlay.addEventListener("touchend", function (e) {
+        if (touchX == null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
+        touchX = null;
+      }, { passive: true });
+    }
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    show(idx);
   }
 
   function openDetail(p) {
