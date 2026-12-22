@@ -512,9 +512,9 @@
   }
 
   // ---- Ligação ----------------------------------------------------------------
-  $("footer-whatsapp").href = whatsappUrl("Olá! Vim pelo catálogo da i3d.sc e quero fazer um pedido.");
-  $("footer-instagram").href = "https://instagram.com/" + CFG.INSTAGRAM;
-  $("footer-instagram").textContent = "@" + CFG.INSTAGRAM;
+  var fw = $("footer-whatsapp"), fi = $("footer-instagram");
+  if (fw) fw.href = whatsappUrl("Olá! Vim pelo catálogo da i3d.sc e quero fazer um pedido.");
+  if (fi) { fi.href = "https://instagram.com/" + CFG.INSTAGRAM; fi.textContent = "@" + CFG.INSTAGRAM; }
   $("search").addEventListener("input", function (e) {
     state.query = e.target.value || "";
     renderGrid();
