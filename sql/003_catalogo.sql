@@ -2,7 +2,7 @@
 -- 003_catalogo.sql — campos do catálogo público + view segura
 -- ----------------------------------------------------------------------------
 -- ORDEM: rode DEPOIS do 002_seguranca_rls.sql, com backup feito.
--- Merge do PR NÃO aplica este SQL. Aplicação é manual, no SQL Editor.
+-- Merge do PR NÃO aplica este SQL. Aplicação só com aprovação do Vlad.
 --
 -- O que muda:
 --   * products ganha description, category, size_text, availability,

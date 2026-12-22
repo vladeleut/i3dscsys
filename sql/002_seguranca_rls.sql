@@ -1,7 +1,7 @@
 -- ============================================================================
 -- 002_seguranca_rls.sql — fecha o banco: só o admin acessa as tabelas internas
 -- ----------------------------------------------------------------------------
--- ORDEM DE APLICAÇÃO (manual, no SQL Editor do Supabase):
+-- ORDEM DE APLICAÇÃO (SQL Editor ou Management API, com aprovação do Vlad):
 --   1. Faça backup/export das tabelas antes.
 --   2. Rode este arquivo (002) inteiro.
 --   3. Rode o 003_catalogo.sql.
@@ -74,10 +74,20 @@ revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to authenticated;
 
 -- 3) RLS nas tabelas internas: só admin ---------------------------------------
--- Remove as policies abertas antigas (using (true) para qualquer autenticado).
+-- Remove TODAS as policies abertas antigas. Conferido no banco real em
+-- 22/12/2026: o RLS ja estava ligado nas tabelas, mas as policies abaixo
+-- liberavam leitura/escrita para public/authenticated. Policy permissiva
+-- soma com a nova (OR), entao sem dropar estas o banco continua aberto.
 drop policy if exists "customers_auth"   on public.customers;
 drop policy if exists "orders_auth"      on public.orders;
 drop policy if exists "order_items_auth" on public.order_items;
+drop policy if exists "Filaments - allow select for authenticated" on public.filaments;
+drop policy if exists "Filaments - allow insert for authenticated" on public.filaments;
+drop policy if exists "Filaments - allow update for authenticated" on public.filaments;
+drop policy if exists "Filaments - allow delete for authenticated" on public.filaments;
+drop policy if exists "Products - authenticated"  on public.products;
+drop policy if exists "Sales - authenticated"     on public.sales;
+drop policy if exists "SaleItems - authenticated" on public.sale_items;
 
 do $$
 declare
@@ -106,6 +116,15 @@ grant select, insert, update, delete on public.app_settings to authenticated;
 -- 5) Storage: escrita/gestão só do admin --------------------------------------
 -- (A leitura pública das fotos do catálogo é criada no 003, só para
 --  product-photos. filament-photos continua privado.)
+-- Policies antigas de Storage conferidas no banco real em 22/12/2026.
+-- A leitura publica de filament-photos sai: foto de filamento e interna.
+-- A de product-photos volta no 003 com nome novo.
+drop policy if exists "auth upload filament-photos" on storage.objects;
+drop policy if exists "auth delete filament-photos" on storage.objects;
+drop policy if exists "public read filament-photos" on storage.objects;
+drop policy if exists "auth upload product-photos"  on storage.objects;
+drop policy if exists "auth delete product-photos"  on storage.objects;
+drop policy if exists "public read product-photos"  on storage.objects;
 drop policy if exists "i3d_admin_manage_photos" on storage.objects;
 create policy "i3d_admin_manage_photos" on storage.objects
   for all to authenticated
