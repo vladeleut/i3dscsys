@@ -58,6 +58,14 @@ body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(0,210,255,
 .card-price{font-size:19px;font-weight:800;margin-top:auto;padding-top:8px}
 .card-actions{display:flex;gap:8px;margin-top:10px}
 .card-actions .btn{padding:11px 12px}
+.info{max-width:1080px;margin:0 auto;padding:6px 20px 26px;color:var(--muted);font-size:14px;line-height:1.6}
+.info-lead{max-width:720px}
+.info-box{border-left:3px solid var(--a1);background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+.info-box h2{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--a1)}
+.info-box ul{margin:0;padding-left:18px}
+.info-box li{margin:6px 0}
+.info strong{color:var(--text)}
+.info-cta a{color:var(--a2);font-weight:700;text-decoration:none}
 .footer{max-width:1080px;margin:0 auto;padding:0 20px 110px;color:var(--muted);font-size:13px;text-align:center}
 .cart-fab{position:fixed;right:18px;bottom:18px;z-index:40;border:0;cursor:pointer;
   background:linear-gradient(110deg,var(--a1),var(--a2));color:#03222e;font-size:22px;
