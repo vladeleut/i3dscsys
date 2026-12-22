@@ -388,6 +388,19 @@ if (appNav) {
   });
 }
 
+// Se a busca no Supabase falhar, avisa uma vez em vez de mostrar a copia
+// local velha em silencio (foi assim que um Dobby publicado apareceu
+// como "Rascunho" no teste de 22/12/2026).
+var _fetchErrorShown = false;
+function reportFetchError(table, error) {
+  console.error("fetch " + table + " falhou", error);
+  if (_fetchErrorShown) return;
+  _fetchErrorShown = true;
+  alert("Não consegui atualizar os dados do Supabase (" + table + ").\n" +
+        "A tela pode estar mostrando uma cópia local antiga.\n\n" +
+        (error && error.message ? error.message : ""));
+}
+
 // -- Data fetching ------------------------------------------------------------
 async function fetchFilaments(opts) {
   // opts: { withPhoto: boolean } - by default fetch only lightweight columns to reduce payload
@@ -395,42 +408,49 @@ async function fetchFilaments(opts) {
   if (!sb) return;
   var cols = opts.withPhoto ? "*" : "id,name,color,manufacturer,quantity,price_per_kg";
   const { data, error } = await sb.from("filaments").select(cols);
+  if (error) reportFetchError("filaments", error);
   if (!error && data) { localDB.filaments = data; localDB.save(); }
 }
 
 async function fetchSales() {
   if (!sb) return;
   const { data, error } = await sb.from("sales").select("*");
+  if (error) reportFetchError("sales", error);
   if (!error && data) { localDB.sales = data; localDB.save(); }
 }
 
 async function fetchProducts() {
   if (!sb) return;
   const { data, error } = await sb.from("products").select("*");
+  if (error) reportFetchError("products", error);
   if (!error && data) { localDB.products = data; localDB.save(); }
 }
 
 async function fetchSaleItems() {
   if (!sb) return;
   const { data, error } = await sb.from("sale_items").select("*");
+  if (error) reportFetchError("sale_items", error);
   if (!error && data) { localDB.sale_items = data; localDB.save(); }
 }
 
 async function fetchCustomers() {
   if (!sb) return;
   const { data, error } = await sb.from("customers").select("*");
+  if (error) reportFetchError("customers", error);
   if (!error && data) { localDB.customers = data; localDB.save(); }
 }
 
 async function fetchOrders() {
   if (!sb) return;
   const { data, error } = await sb.from("orders").select("*");
+  if (error) reportFetchError("orders", error);
   if (!error && data) { localDB.orders = data; localDB.save(); }
 }
 
 async function fetchOrderItems() {
   if (!sb) return;
   const { data, error } = await sb.from("order_items").select("*");
+  if (error) reportFetchError("order_items", error);
   if (!error && data) { localDB.order_items = data; localDB.save(); }
 }
 
@@ -534,15 +554,20 @@ async function resolvePhotoUrl(photo, bucket) {
   if (!photo || typeof photo !== "string") return null;
   if (photo.startsWith("data:image/") || photo.startsWith("https://")) return photo;
   if (/^[a-z][a-z0-9+.-]*:/i.test(photo)) return null; // esquema não permitido (javascript:, data:text/html, etc.)
-  if (!sb) return null;
-  try {
-    const { data, error } = await sb.storage.from(bucket).download(photo);
-    if (!error && data) return URL.createObjectURL(data);
-  } catch (_) {}
-  try {
-    const { data } = sb.storage.from(bucket).getPublicUrl(photo);
-    if (data && data.publicUrl) return data.publicUrl;
-  } catch (_) {}
+  if (sb) {
+    try {
+      const { data, error } = await sb.storage.from(bucket).download(photo);
+      if (!error && data) return URL.createObjectURL(data);
+    } catch (_) {}
+    try {
+      const { data } = sb.storage.from(bucket).getPublicUrl(photo);
+      if (data && data.publicUrl) return data.publicUrl;
+    } catch (_) {}
+  }
+  if (bucket === "product-photos") {
+    return SUPABASE_URL + "/storage/v1/object/public/product-photos/" +
+      photo.split("/").map(encodeURIComponent).join("/");
+  }
   return null;
 }
 
