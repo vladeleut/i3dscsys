@@ -26,18 +26,26 @@
     return "https://wa.me/" + CFG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
   }
 
-  // Foto: aceita data:image, https, JSON de caminhos ou nome de arquivo no bucket público.
-  function photoUrl(photo) {
-    if (!photo || typeof photo !== "string") return null;
-    var value = photo;
-    if (value.charAt(0) === "[") {
-      try { value = JSON.parse(value)[0]; } catch (e) { return null; }
-    }
+  // Fotos: aceita data:image, https, JSON de caminhos ou nome de arquivo no bucket público.
+  function onePhotoUrl(value) {
     if (!value || typeof value !== "string") return null;
     if (value.indexOf("data:image/") === 0 || value.indexOf("https://") === 0) return value;
     if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return null;
     return CFG.SUPABASE_URL + "/storage/v1/object/public/product-photos/" +
       value.split("/").map(encodeURIComponent).join("/");
+  }
+  function photoUrls(photo) {
+    if (!photo || typeof photo !== "string") return [];
+    var values = [photo];
+    if (photo.charAt(0) === "[") {
+      try { values = JSON.parse(photo); } catch (e) { return []; }
+      if (!Array.isArray(values)) return [];
+    }
+    return values.map(onePhotoUrl).filter(Boolean);
+  }
+  function photoUrl(photo) {
+    var urls = photoUrls(photo);
+    return urls.length ? urls[0] : null;
   }
 
   // ---- Carrinho (adaptado do catalogo3d) -----------------------------------
@@ -194,14 +202,65 @@
     rows.forEach(function (p) { grid.appendChild(productCard(p)); });
   }
 
+// Carrossel de fotos do detalhe: setas, bolinhas, contador e swipe.
+  function buildCarousel(urls, name) {
+    var box = el("div", "carousel");
+    var img = el("img", "detail-img carousel-img");
+    img.alt = name;
+    box.appendChild(img);
+    var idx = 0;
+    var dots = null;
+    var counter = null;
+    function show(i) {
+      idx = (i + urls.length) % urls.length;
+      img.src = urls[idx];
+      img.alt = name + " — foto " + (idx + 1) + " de " + urls.length;
+      if (counter) counter.textContent = (idx + 1) + " / " + urls.length;
+      if (dots) {
+        Array.prototype.forEach.call(dots.children, function (d, di) {
+          d.classList.toggle("active", di === idx);
+        });
+      }
+    }
+    if (urls.length > 1) {
+      var prev = el("button", "carousel-btn carousel-prev", "‹");
+      prev.type = "button"; prev.setAttribute("aria-label", "Foto anterior");
+      prev.onclick = function () { show(idx - 1); };
+      var next = el("button", "carousel-btn carousel-next", "›");
+      next.type = "button"; next.setAttribute("aria-label", "Próxima foto");
+      next.onclick = function () { show(idx + 1); };
+      counter = el("div", "carousel-counter");
+      dots = el("div", "carousel-dots");
+      urls.forEach(function (_, di) {
+        var dot = el("button", "carousel-dot");
+        dot.type = "button";
+        dot.setAttribute("aria-label", "Ver foto " + (di + 1));
+        dot.onclick = function () { show(di); };
+        dots.appendChild(dot);
+      });
+      box.appendChild(prev); box.appendChild(next);
+      box.appendChild(counter); box.appendChild(dots);
+      var touchX = null;
+      box.addEventListener("touchstart", function (e) {
+        touchX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      box.addEventListener("touchend", function (e) {
+        if (touchX == null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
+        touchX = null;
+      }, { passive: true });
+    }
+    show(0);
+    return box;
+  }
+
   function openDetail(p) {
     var wrap = $("detail-content");
     wrap.textContent = "";
-    var url = photoUrl(p.photo);
-    if (url) {
-      var img = el("img", "detail-img");
-      img.src = url; img.alt = p.name;
-      wrap.appendChild(img);
+    var urls = photoUrls(p.photo);
+    if (urls.length) {
+      wrap.appendChild(buildCarousel(urls, p.name));
     } else {
       wrap.appendChild(el("div", "detail-placeholder", "🧩"));
     }
