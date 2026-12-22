@@ -119,7 +119,7 @@
   function renderCategories() {
     var wrap = $("categories");
     wrap.textContent = "";
-    var cats = ["Todas"].concat(CFG.CATEGORIES || []);
+    var cats = ["Todas", "Novidades", "Destaques"].concat(CFG.CATEGORIES || []);
     state.products.forEach(function (p) {
       if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
     });
@@ -134,7 +134,11 @@
   function visibleProducts() {
     var q = state.query.toLowerCase().trim();
     return state.products.filter(function (p) {
-      if (state.category !== "Todas" && p.category !== state.category) return false;
+      if (state.category === "Novidades") {
+        if (!p.published_at || (Date.now() - new Date(p.published_at).getTime()) > 30*24*60*60*1000) return false;
+      } else if (state.category === "Destaques") {
+        if (!p.featured) return false;
+      } else if (state.category !== "Todas" && p.category !== state.category) return false;
       if (!q) return true;
       return (p.name + " " + (p.description || "") + " " + (p.category || ""))
         .toLowerCase().indexOf(q) !== -1;
@@ -480,7 +484,7 @@
     }
     setState("Carregando peças…", "loading");
     var url = CFG.SUPABASE_URL + "/rest/v1/catalog_products" +
-      "?select=id,name,price,photo,description,category,size_text,availability,slug,sort_order" +
+      "?select=id,name,price,photo,description,category,size_text,availability,slug,sort_order,featured,published_at" +
       "&order=sort_order.asc,name.asc";
     fetch(url, {
       headers: {
