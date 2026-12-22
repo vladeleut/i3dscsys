@@ -313,7 +313,57 @@
     show(idx);
   }
 
-  function openDetail(p) {
+// ---- Link direto por peça (?peca=slug) + compartilhar ----------------------
+  var BASE_TITLE = document.title;
+  function productLink(p) {
+    var url = new URL(location.href);
+    url.searchParams.delete("demo");
+    url.searchParams.set("peca", p.slug || p.id);
+    return url.toString();
+  }
+  function syncUrl(p) {
+    try {
+      var url = new URL(location.href);
+      if (p) url.searchParams.set("peca", p.slug || p.id);
+      else url.searchParams.delete("peca");
+      history.pushState({ peca: p ? (p.slug || p.id) : null }, "", url);
+    } catch (_) {}
+    document.title = p ? (p.name + " — i3d.sc") : BASE_TITLE;
+  }
+  function openFromUrl() {
+    var slug = new URLSearchParams(location.search).get("peca");
+    if (!slug) return;
+    var p = state.products.filter(function (x) {
+      return x.slug === slug || String(x.id) === slug;
+    })[0];
+    if (p) openDetail(p, { fromUrl: true });
+  }
+  function shareProduct(p, btn) {
+    var link = productLink(p);
+    var data = {
+      title: p.name + " — i3d.sc",
+      text: p.name + " (" + priceLabel(p) + ") na i3d.sc — impressões 3D em São Carlos:",
+      url: link
+    };
+    if (navigator.share) {
+      navigator.share(data).catch(function () {});
+      return;
+    }
+    function copied() {
+      var original = btn.textContent;
+      btn.textContent = "✓ Link copiado!";
+      setTimeout(function () { btn.textContent = original; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(copied).catch(function () {
+        window.prompt("Copie o link da peça:", link);
+      });
+    } else {
+      window.prompt("Copie o link da peça:", link);
+    }
+  }
+
+  function openDetail(p, opts) {
     var wrap = $("detail-content");
     wrap.textContent = "";
     var urls = photoUrls(p.photo);
@@ -337,9 +387,20 @@
     buy.onclick = function () { buyNow(p); };
     actions.appendChild(add); actions.appendChild(buy);
     wrap.appendChild(actions);
+    var share = el("button", "btn btn-ghost btn-block", "↗ Compartilhar esta peça");
+    share.type = "button";
+    share.onclick = function () { shareProduct(p, share); };
+    wrap.appendChild(share);
     $("detail-modal").classList.remove("hidden");
+    if (!opts || !opts.fromUrl) syncUrl(p);
+    else document.title = p.name + " — i3d.sc";
   }
-  function closeDetail() { $("detail-modal").classList.add("hidden"); }
+  function closeDetail(opts) {
+    var wasOpen = !$("detail-modal").classList.contains("hidden");
+    $("detail-modal").classList.add("hidden");
+    if (wasOpen && (!opts || !opts.fromUrl)) syncUrl(null);
+    else if (wasOpen) document.title = BASE_TITLE;
+  }
   function openCart() { renderCart(); $("cart-modal").classList.remove("hidden"); }
   function closeCart() { $("cart-modal").classList.add("hidden"); }
 
@@ -427,6 +488,7 @@
       $("demo-banner").classList.remove("hidden");
       state.products = DEMO_PRODUCTS;
       renderCategories(); renderGrid();
+      openFromUrl();
       return;
     }
     setState("Carregando peças…", "loading");
@@ -448,6 +510,7 @@
         setState("Catálogo em montagem — as primeiras peças chegam já já. Chama no WhatsApp para encomendar.", "");
       }
       renderGrid();
+      openFromUrl();
     }).catch(function () {
       // View ainda não criada (SQL não aplicado) ou rede fora: estado elegante, sem quebrar.
       state.products = [];
@@ -470,6 +533,10 @@
   document.querySelectorAll("[data-close-cart]").forEach(function (n) { n.onclick = closeCart; });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closeDetail(); closeCart(); }
+  });
+  window.addEventListener("popstate", function () {
+    if (new URLSearchParams(location.search).get("peca")) openFromUrl();
+    else closeDetail({ fromUrl: true });
   });
 
   renderCart();
