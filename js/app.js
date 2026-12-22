@@ -1860,22 +1860,6 @@ function renderDashboard() {
     });
   }
 
-  // Alerta de estoque baixo
-  var lowEl = document.getElementById("low-stock-alert");
-  if (lowEl) {
-    var lowItems = (localDB.filaments || []).filter(function(f) { return (parseFloat(f.quantity) || 0) < LOW_STOCK_THRESHOLD; });
-    if (lowItems.length) {
-      var html = "<div class='low-stock-card'><div class='low-stock-title'>\u26a0\ufe0f Estoque baixo (&lt; " + LOW_STOCK_THRESHOLD + "g)</div><div class='low-stock-list'>";
-      lowItems.forEach(function(f) {
-        html += "<div class='low-stock-row'><span>" + esc(f.name) + " \u2014 " + esc(f.color || "") + "</span><span class='stock-" + ((parseFloat(f.quantity)||0) > 0 ? "low" : "none") + "'>" + (parseFloat(f.quantity) || 0).toFixed(0) + "g</span></div>";
-      });
-      html += "</div></div>";
-      lowEl.innerHTML = html;
-    } else {
-      lowEl.innerHTML = "";
-    }
-  }
-
   var recentEl = document.getElementById("recent-sales-list");
   if (!recentEl) return;
   recentEl.innerHTML = "";
