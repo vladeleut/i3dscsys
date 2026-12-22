@@ -14,7 +14,7 @@ function slugify(text) {
 }
 // Campos do catálogo só existem depois do sql/003_catalogo.sql. Se o insert/update
 // falhar por coluna inexistente, repete sem eles para o admin não quebrar antes do SQL.
-var CATALOG_FIELDS = ["description","category","size_text","availability","published","slug"];
+var CATALOG_FIELDS = ["description","category","size_text","availability","published","slug","featured","published_at"];
 function stripCatalogFields(obj) {
   var copy = Object.assign({}, obj);
   CATALOG_FIELDS.forEach(function(k) { delete copy[k]; });
@@ -1646,6 +1646,8 @@ document.getElementById("product-form").addEventListener("submit", async functio
     size_text: (e.target.prod_size.value || "").trim() || null,
     availability: e.target.prod_availability.value || "sob_encomenda",
     published: !!e.target.prod_published.checked,
+    featured: !!e.target.prod_featured.checked,
+    published_at: e.target.prod_published.checked ? new Date().toISOString() : null,
     slug: slugify(e.target.prod_slug.value) || slugify(name) };
   if (photoVal) obj.photo = photoVal;
   if (sb) {
@@ -1688,6 +1690,7 @@ function openProductEdit(p) {
   document.getElementById("edit-prod-availability").value = p.availability || "sob_encomenda";
   document.getElementById("edit-prod-slug").value = p.slug || "";
   document.getElementById("edit-prod-published").checked = !!p.published;
+  document.getElementById("edit-prod-featured").checked = !!p.featured;
   var container = document.getElementById("edit-prod-usage-items");
   container.innerHTML = "";
   var filArr = [];
@@ -1725,6 +1728,7 @@ document.getElementById("product-edit-form").addEventListener("submit", async fu
     size_text: (document.getElementById("edit-prod-size").value || "").trim() || null,
     availability: document.getElementById("edit-prod-availability").value || "sob_encomenda",
     published: !!document.getElementById("edit-prod-published").checked,
+    featured: !!document.getElementById("edit-prod-featured").checked,
     slug: slugify(document.getElementById("edit-prod-slug").value) || slugify(name) };
   var pm = document.getElementById('edit-prod-multiplier');
   updates.multiplier = pm && pm.value ? (parseFloat(pm.value) || 1) : 1;
