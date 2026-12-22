@@ -1,441 +1,74 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>i3dscsys</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>i3d.sc — Impressões 3D em São Carlos</title>
+  <meta name="description" content="Decoração, utilidades e universo geek em impressão 3D. Consulte as peças pelo WhatsApp.">
+  <meta name="theme-color" content="#050e1f">
   <link rel="icon" type="image/jpeg" href="ico.jpg">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <style>.hidden{display:none!important}</style>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="i3d.sc — Impressões 3D">
+  <meta property="og:description" content="Decoração, utilidades e geek em impressão 3D. Monte seu pedido e envie pelo WhatsApp.">
+  <meta property="og:image" content="logo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='css/styles.css?v='+Date.now();document.head.appendChild(l);})()</script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <link rel="stylesheet" href="css/catalog.css">
 </head>
 <body>
-  <div id="startup-curtain"></div>
-  <header class="topbar">
-    <img src="logo.jpg" alt="Logo" class="logo">
-    <h1>i3dscsys</h1>
-    <div id="user-area"></div>
+  <header class="hero">
+    <img class="hero-logo" src="logo.jpg" alt="i3d.sc">
+    <div class="hero-text">
+      <h1>i3d.sc</h1>
+      <p>Impressões 3D em São Carlos — decoração, utilidades e universo geek, com peças personalizadas.</p>
+      <div class="hero-actions">
+        <a id="hero-whatsapp" class="btn btn-whats" target="_blank" rel="noopener">Pedir no WhatsApp</a>
+        <a id="hero-instagram" class="btn btn-ghost" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
   </header>
 
-  <nav id="app-nav" class="app-nav hidden">
-    <button data-sec="sec-dashboard">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Início
-    </button>
-    <button data-sec="sec-filaments-hub">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      Filamentos
-    </button>
-    <button data-sec="sec-sales-hub">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      Vendas
-    </button>
-    <button data-sec="sec-products">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Catálogo
-    </button>
-    <button data-sec="sec-customers">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Clientes
-    </button>
-  </nav>
+  <div id="demo-banner" class="demo-banner hidden">Modo demonstração — peças fictícias de exemplo, só para ver o visual. Nada aqui é real.</div>
 
-  <main id="app" class="hidden">
+  <main class="wrap">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Buscar peça…" aria-label="Buscar peça">
+      <div id="categories" class="chips" role="group" aria-label="Filtrar por categoria"></div>
+    </div>
 
-    <!-- 0. Dashboard -->
-    <section id="sec-dashboard" class="section hidden">
-      <div class="dash-greeting" id="dash-greeting"></div>
-      <div class="period-tabs" id="dash-period">
-        <button data-period="hoje" type="button">Hoje</button>
-        <button data-period="semana" type="button">Semana</button>
-        <button data-period="mes" type="button">Mês</button>
-        <button data-period="total" type="button" class="active">Total</button>
-      </div>
-      <div class="stats-grid" id="stats-grid"></div>
-      <div id="low-stock-alert"></div>
-      <div class="card" style="margin-top:14px">
-        <div class="hub-grid" style="margin-bottom:0">
-          <div class="hub-card" id="dash-shortcut-usage">
-            <div class="hub-icon">🧵</div>
-            <div class="hub-label">Registrar Uso</div>
-            <div class="hub-sub">Lançar consumo durante construção</div>
-          </div>
-          <div class="hub-card" id="dash-shortcut-orders">
-            <div class="hub-icon">📋</div>
-            <div class="hub-label">Encomendas</div>
-            <div class="hub-sub">Ver pendentes e criar nova</div>
-          </div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <p class="dash-subtitle">Últimas vendas</p>
-        <div id="recent-sales-list"></div>
-      </div>
-    </section>
-
-    <!-- HUB de vendas -->
-    <section id="sec-sales-hub" class="section hidden">
-      <div class="hub-grid">
-        <div class="hub-card" id="hub-go-sell">
-          <div class="hub-icon">🛒</div>
-          <div class="hub-label">Registrar Venda</div>
-          <div class="hub-sub">Dá baixa no estoque</div>
-        </div>
-        <div class="hub-card" id="hub-go-sales">
-          <div class="hub-icon">📊</div>
-          <div class="hub-label">Histórico</div>
-          <div class="hub-sub">Vendas registradas</div>
-        </div>
-        <div class="hub-card" id="hub-go-orders">
-          <div class="hub-icon">📋</div>
-          <div class="hub-label">Encomendas</div>
-          <div class="hub-sub">Pedidos pendentes e novo pedido</div>
-        </div>
-        <div class="hub-card" id="hub-go-customers">
-          <div class="hub-icon">👥</div>
-          <div class="hub-label">Clientes</div>
-          <div class="hub-sub">Histórico e contatos</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FILAMENT HUB -->
-    <section id="sec-filaments-hub" class="section hidden">
-      <div class="hub-grid">
-        <div class="hub-card" id="hub-filament-go-usage">
-          <div class="hub-icon">🧵</div>
-          <div class="hub-label">Registrar Uso</div>
-          <div class="hub-sub">Lançar consumo durante construção</div>
-        </div>
-        <div class="hub-card" id="hub-filament-go-register">
-          <div class="hub-icon">➕</div>
-          <div class="hub-label">Cadastrar Filamento</div>
-          <div class="hub-sub">Adicionar novo filamento ao estoque</div>
-        </div>
-        <div class="hub-card" id="hub-filament-go-list">
-          <div class="hub-icon">📦</div>
-          <div class="hub-label">Estoque</div>
-          <div class="hub-sub">Ver e gerenciar estoque</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Registrar Uso de Filamento -->
-    <section id="sec-filament-usage" class="card section hidden">
-      <h2>Registrar Uso de Filamento</h2>
-      <form id="filament-usage-form">
-        <label style="color:var(--muted);font-size:13px">Produto</label>
-        <select id="fu-product-sel">
-          <option value="">Selecione um produto existente…</option>
-          <option value="__new__">+ Novo produto…</option>
-        </select>
-        <input id="fu-product-name" placeholder="Nome do novo produto" required autocomplete="off" class="hidden" style="margin-top:6px">
-        <label style="color:var(--muted);font-size:13px;margin-top:8px">Filamento</label>
-        <select id="fu-filament-sel" required>
-          <option value="">Escolha o filamento…</option>
-        </select>
-        <label style="color:var(--muted);font-size:13px;margin-top:8px">Quantidade usada (g)</label>
-        <input id="fu-qty" type="number" step="0.1" min="0.1" placeholder="Ex: 12.5" required>
-        <label style="color:var(--muted);font-size:13px;margin-top:8px">Tempo de impressão desta parte (horas)</label>
-        <input id="fu-print-time" type="number" step="0.1" min="0" placeholder="Ex: 1.5 (opcional)">
-        <div class="form-actions" style="margin-top:12px">
-          <button type="submit" id="fu-submit">Registrar Uso</button>
-          <button type="button" id="fu-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 1. Cadastrar Filamento: apenas o formulário -->
-    <section id="sec-filaments-register" class="card section hidden">
-      <h2>Cadastrar Filamento</h2>
-      <form id="filament-form">
-        <input name="name" placeholder="Nome (ex: PLA Branco)" required>
-        <input name="color" placeholder="Cor (ex: Branco)" required>
-        <input name="manufacturer" placeholder="Fabricante" required>
-          <input name="quantity" type="number" step="0.01" placeholder="Quantidade inicial (g)" required>
-          <input name="price_per_kg" type="number" step="0.01" placeholder="Custo (R$/kg) - opcional">
-        <label style="color:var(--muted);font-size:14px">Foto (opcional)</label>
-        <input name="photo" type="file" accept="image/*" multiple>
-        <div class="form-actions">
-          <button type="submit">Salvar Filamento</button>
-          <button type="button" id="filament-form-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Settings -->
-    <section id="sec-settings" class="card section hidden">
-      <h2>Configurações</h2>
-      <form id="settings-form">
-        <label style="font-size:13px;color:var(--muted)">Custo padrão do material (R$/kg)</label>
-        <input id="settings-mat-cost" type="number" step="0.01" placeholder="50">
-        <label style="font-size:13px;color:var(--muted)">Valor horário (R$/hora)</label>
-        <input id="settings-hourly-rate" type="number" step="0.01" placeholder="10">
-        <label style="font-size:13px;color:var(--muted)">Margem padrão (ex: 0.30 = 30%)</label>
-        <input id="settings-margin" type="number" step="0.01" placeholder="0.30">
-        <label style="font-size:13px;color:var(--muted)">Multiplicador padrão de filamento</label>
-        <input id="settings-default-multiplier" type="number" step="0.01" min="0.01" placeholder="1.00">
-        <div class="form-actions">
-          <button type="submit">Salvar</button>
-          <button type="button" id="settings-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Admin -->
-    <section id="sec-admin" class="card section hidden">
-      <h2>Administração</h2>
-      <p class="muted">Ferramentas administrativas rápidas.</p>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
-        <button id="admin-refresh" class="btn-ghost">Forçar refresh de todos os dados</button>
-        <button id="admin-clear-local" class="btn-ghost">Limpar cache local (localStorage)</button>
-      </div>
-    </section>
-
-    <!-- 2. Consultar Filamentos: apenas a lista -->
-    <section id="sec-filaments-list" class="card section hidden">
-      <h2>Filamentos em Estoque</h2>
-      <input id="filaments-search" type="search" class="search-box" placeholder="Buscar filamento…">
-      <div id="filaments-list" class="list"></div>
-    </section>
-
-    <!-- 3. Registrar Venda: apenas o formulário -->
-    <section id="sec-sales-register" class="card section hidden">
-      <h2>Registrar Venda</h2>
-      <form id="sale-form">
-        <input name="product_name" placeholder="Nome do produto" required>
-        <input name="price" type="number" step="0.01" placeholder="Preço (BRL)" required>
-        <label style="color:var(--muted);font-size:14px">Foto do produto (opcional)</label>
-        <input name="product_photo" type="file" accept="image/*" multiple>
-        <textarea name="notes" placeholder="Observações (opcional)" rows="2"></textarea>
-        <label style="color:var(--muted);font-size:14px;margin-top:8px">Cliente (opcional)</label>
-        <select id="sale-customer-sel"><option value="">Sem cliente vinculado</option></select>
-        <div id="sale-new-customer-fields" class="hidden" style="margin-top:6px">
-          <input id="sale-new-cust-name" placeholder="Nome do novo cliente">
-          <input id="sale-new-cust-contact" placeholder="Contato (WhatsApp, email…)">
-        </div>
-        <label style="color:var(--muted);font-size:14px;margin-top:8px">Filamentos usados</label>
-        <div id="usage-items"></div>
-        <label id="sale-no-deduct-wrap" style="display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;background:rgba(0,210,255,.06);border-radius:10px;border:1px solid rgba(0,210,255,.15);cursor:pointer;-webkit-tap-highlight-color:transparent">
-          <input type="checkbox" id="sale-no-deduct" style="width:22px;height:22px;min-width:22px;cursor:pointer;accent-color:var(--a1);flex-shrink:0">
-          <span style="font-size:13px;color:var(--fg);line-height:1.4"><strong>Não deduzir estoque</strong><br><span style="color:var(--muted);font-size:12px">Use quando o filamento já foi consumido durante a construção</span></span>
-        </label>
-        <div class="form-actions">
-          <button type="submit">Registrar Venda</button>
-          <button type="button" id="save-as-order">Salvar como Encomenda</button>
-          <button type="button" id="sale-form-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 4. Consultar Vendas: apenas a lista -->
-    <section id="sec-sales-list" class="card section hidden">
-      <h2>Histórico de Vendas</h2>
-      <input id="sales-search" type="search" class="search-box" placeholder="Buscar venda…">
-      <div class="view-toggle">
-        <button id="sales-view-list" type="button" class="active">Lista</button>
-        <button id="sales-view-table" type="button">Tabela</button>
-      </div>
-      <div id="sales-list" class="list"></div>
-      <div id="sales-table" style="display:none;overflow:auto;"></div>
-    </section>
-
-    <!-- 5. Catálogo de Produtos -->
-    <section id="sec-products" class="card section hidden">
-      <h2>Catálogo de Produtos</h2>
-      <input id="products-search" type="search" class="search-box" placeholder="Buscar produto…">
-      <div class="view-toggle" id="products-sort-bar" style="margin-bottom:8px">
-        <button type="button" data-sort="name" class="active">A–Z</button>
-        <button type="button" data-sort="price-asc">Preço ↑</button>
-        <button type="button" data-sort="price-desc">Preço ↓</button>
-        <button type="button" data-sort="newest">Recente</button>
-      </div>
-      <button id="product-form-toggle" type="button" class="btn-ghost" style="width:100%;margin-bottom:12px">+ Cadastrar produto</button>
-      <div id="product-form-wrap" class="hidden" style="margin-bottom:16px">
-        <form id="product-form">
-          <input name="prod_name" placeholder="Nome do produto" required>
-          <input name="prod_price" type="number" step="0.01" placeholder="Preço (R$)" required>
-          <input name="prod_print_time" type="number" step="0.1" min="0" placeholder="Tempo de impressão (horas, opcional)">
-          <input name="prod_multiplier" type="number" step="0.01" min="0.01" placeholder="Multiplicador de filamento (ex: 1.00)">
-          <label style="color:var(--muted);font-size:13px;margin-top:4px">Foto (opcional)</label>
-          <input name="prod_photo" type="file" accept="image/*" multiple>
-          <label style="color:var(--muted);font-size:13px;margin-top:8px">Filamentos utilizados (apenas para exibição)</label>
-          <div id="product-usage-items"></div>
-          <div id="product-total-grams" style="font-size:13px;color:var(--muted);margin:4px 0 8px">Total utilizado: 0 g</div>
-          <div id="product-price-suggestion" style="font-size:13px;color:var(--muted);margin:4px 0 8px">Sugestão: R$ 0,00</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button type="button" id="apply-price-suggestion" class="btn-ghost">Aplicar sugestão</button>
-            <button type="submit" id="product-form-submit" style="margin-top:8px">Salvar produto</button>
-            <button type="button" id="product-form-cancel" class="btn-ghost" style="margin-top:8px">Cancelar</button>
-          </div>
-        </form>
-      </div>
-      <input id="products-search" type="search" class="search-box" placeholder="Buscar produto…">
-      <div id="products-list" class="list"></div>
-    </section>
-
-    <!-- 6. Encomendas -->
-    <section id="sec-orders" class="section hidden">
-      <div class="card">
-        <h2>Nova Encomenda</h2>
-        <form id="order-form">
-          <label style="color:var(--muted);font-size:13px">Cliente</label>
-          <select id="order-customer-sel">
-            <option value="">Selecione o cliente…</option>
-          </select>
-          <div id="order-new-customer-fields" class="hidden" style="margin-top:6px">
-            <input id="order-new-cust-name" placeholder="Nome do novo cliente" >
-            <input id="order-new-cust-contact" placeholder="Contato (WhatsApp, email…)">
-          </div>
-          <input name="product_name" placeholder="Nome do produto" required style="margin-top:8px">
-          <input name="price" type="number" step="0.01" placeholder="Preço estimado (BRL)" required>
-          <div id="order-pricing-calc" style="margin:8px 0;padding:10px 12px;background:rgba(0,210,255,.05);border-radius:10px;border:1px solid rgba(0,210,255,.12)">
-            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Calculadora de preço (opcional)</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input id="order-print-time" type="number" step="0.1" min="0" placeholder="Tempo impressão (h)" style="flex:1;min-width:120px">
-              <input id="order-multiplier" type="number" step="0.01" min="0.01" placeholder="Multiplicador filamento" style="flex:1;min-width:130px">
-              <input id="order-markup" type="number" step="1" min="0" placeholder="Markup %" style="flex:1;min-width:90px">
-            </div>
-            <div id="order-price-suggestion" style="font-size:13px;color:var(--a1);margin-top:8px;min-height:18px"></div>
-          </div>
-          <textarea name="notes" rows="2" placeholder="Observações (opcional)"></textarea>
-          <label style="color:var(--muted);font-size:14px;margin-top:8px">Filamentos necessários</label>
-          <div id="order-usage-items"></div>
-          <div class="form-actions">
-            <button type="submit">Criar Encomenda</button>
-            <button type="button" id="order-form-cancel">Cancelar</button>
-          </div>
-        </form>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2>Encomendas Pendentes</h2>
-        <input id="orders-search" type="search" class="search-box" placeholder="Buscar encomenda…">
-        <div id="orders-list"></div>
-      </div>
-    </section>
-
-    <section id="sec-customers" class="section hidden">
-      <div class="card">
-        <h2>Novo Cliente</h2>
-        <form id="new-customer-form">
-          <input id="new-cust-name" placeholder="Nome do cliente" required>
-          <input id="new-cust-contact" placeholder="Contato (WhatsApp, email…)">
-          <textarea id="new-cust-notes" placeholder="Observações (opcional)" rows="2" style="resize:vertical"></textarea>
-          <div class="form-actions">
-            <button type="submit" id="new-cust-submit">Cadastrar Cliente</button>
-            <button type="button" id="new-cust-cancel" class="btn-ghost">Cancelar</button>
-          </div>
-        </form>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2>Clientes</h2>
-        <input id="customers-search" type="search" class="search-box" placeholder="Buscar cliente…">
-        <div id="customers-list"></div>
-      </div>
-    </section>
-
+    <section id="state" class="state" aria-live="polite"></section>
+    <section id="grid" class="grid" aria-live="polite"></section>
   </main>
 
-  <div id="auth" class="auth hidden">
-    <div class="auth-card">
-      <div class="auth-logo-wrap">
-        <img src="logo.jpg" alt="">
-        <h2>i3dscsys</h2>
-        <p>Gestão de impressão 3D</p>
-      </div>
-      <form id="auth-form">
-        <input id="email" type="email" placeholder="Email" required>
-        <input id="password" type="password" placeholder="Senha" required>
-        <div class="auth-actions">
-          <button id="sign-in" type="button">Entrar</button>
-          <button id="sign-up" type="button">Criar conta</button>
-        </div>
-      </form>
+  <footer class="footer">
+    <p>i3d.sc · São Carlos/SP · Gostou de alguma peça? Chama no WhatsApp pra gente conversar.</p>
+  </footer>
+
+  <button id="cart-fab" class="cart-fab" aria-label="Abrir carrinho">🛒 <span id="cart-count" class="cart-count hidden">0</span></button>
+
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-detail></div>
+    <div class="modal-card">
+      <button class="modal-close" data-close-detail aria-label="Fechar">✕</button>
+      <div id="detail-content"></div>
     </div>
   </div>
 
-  <div id="loading-overlay" class="hidden">
-    <div class="loader"></div>
-  </div>
-
-  <div id="lightbox" class="hidden">
-    <div id="lightbox-backdrop"></div>
-    <div id="lightbox-content">
-      <button id="lightbox-close">✕</button>
-      <button id="lightbox-prev">‹</button>
-      <img id="lightbox-img" src="" alt="">
-      <button id="lightbox-next">›</button>
-      <div id="lightbox-dots"></div>
+  <div id="cart-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-cart></div>
+    <div class="modal-card">
+      <button class="modal-close" data-close-cart aria-label="Fechar">✕</button>
+      <h2>Seu pedido</h2>
+      <div id="cart-items"></div>
+      <div id="cart-footer"></div>
     </div>
   </div>
 
-  <!-- Modal de edição de produto -->
-  <div id="product-edit-modal" class="modal-overlay hidden">
-    <div class="modal-card card">
-      <h3 class="modal-title">Editar Produto</h3>
-      <form id="product-edit-form">
-        <input id="edit-prod-name" placeholder="Nome do produto" required>
-        <input id="edit-prod-price" type="number" step="0.01" placeholder="Preço (R$)" required>
-        <input id="edit-prod-print-time" type="number" step="0.1" min="0" placeholder="Tempo de impressão (horas, opcional)">
-        <input id="edit-prod-multiplier" type="number" step="0.01" min="0.01" placeholder="Multiplicador de filamento (ex: 1.00)">
-        <label style="color:var(--muted);font-size:13px;margin-top:4px">Nova foto (opcional — substitui a atual)</label>
-        <input id="edit-prod-photo" type="file" accept="image/*" multiple>
-        <label style="color:var(--muted);font-size:13px;margin-top:8px">Filamentos utilizados</label>
-        <div id="edit-prod-usage-items"></div>
-        <div id="edit-prod-total-grams" style="font-size:13px;color:var(--muted);margin:4px 0 8px">Total: 0 g</div>
-        <div id="edit-prod-price-suggestion" style="font-size:13px;color:var(--muted);margin:4px 0 8px">Sugestão: R$ 0,00</div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-          <button type="button" id="apply-edit-price-suggestion" class="btn-ghost">Aplicar sugestão</button>
-        </div>
-        <div style="display:flex;gap:10px;margin-top:12px">
-          <button type="submit" id="edit-prod-submit">Salvar alterações</button>
-          <button type="button" id="product-edit-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
-  <!-- Modal de edição de filamento -->
-  <div id="filament-edit-modal" class="modal-overlay hidden">
-    <div class="modal-card card">
-      <h3 class="modal-title">Editar Filamento</h3>
-      <form id="filament-edit-form">
-        <input id="edit-fil-name" placeholder="Nome (ex: PLA Branco)" required>
-        <input id="edit-fil-color" placeholder="Cor (ex: Branco)" required>
-        <input id="edit-fil-manufacturer" placeholder="Fabricante" required>
-        <input id="edit-fil-quantity" type="number" step="0.01" placeholder="Quantidade atual (g)" required>
-        <input id="edit-fil-price_per_kg" type="number" step="0.01" placeholder="Custo (R$/kg) - opcional">
-        <label style="color:var(--muted);font-size:13px;margin-top:4px">Nova foto (opcional — substitui a atual)</label>
-        <input id="edit-fil-photo" type="file" accept="image/*" multiple>
-        <div style="display:flex;gap:10px;margin-top:12px">
-          <button type="submit" id="edit-fil-submit">Salvar</button>
-          <button type="button" id="filament-edit-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="customer-edit-modal" class="modal-overlay hidden">
-    <div class="modal-card card">
-      <h3 class="modal-title">Editar Cliente</h3>
-      <form id="customer-edit-form">
-        <input id="edit-cust-name" placeholder="Nome do cliente" required>
-        <input id="edit-cust-contact" placeholder="Contato (WhatsApp, e-mail…)">
-        <textarea id="edit-cust-notes" placeholder="Observações" rows="3" style="resize:vertical"></textarea>
-        <div style="display:flex;gap:10px;margin-top:12px">
-          <button type="submit" id="edit-cust-submit">Salvar</button>
-          <button type="button" id="customer-edit-cancel" class="btn-ghost">Cancelar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>(function(){var s=document.createElement('script');s.src='js/app.js?v='+Date.now();document.body.appendChild(s);})()</script>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
 </body>
 </html>
